@@ -64,7 +64,7 @@ else {
    if(!models)models=Promise.all([faceapi.nets.ssdMobilenetv1.loadFromUri('./assets/model'),faceapi.nets.faceLandmark68Net.loadFromUri('./assets/model')]).catch(e=>{models=null;throw e});
    await models;if(!active)throw Error('Cancelado.');
    status.textContent='Permita o acesso à câmera…';
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});
    if(!active)throw Error('Cancelado.');video.srcObject=stream;await video.play();time=performance.now();
    await run({active:()=>active,progress:text=>{status.textContent=text},sample:async()=>{
     if(video.readyState<2||!video.videoWidth)return{faceCount:0};
@@ -73,7 +73,14 @@ else {
     return{faceCount:1,quality:x.detection.score,leftEye:x.landmarks.getLeftEye(),rightEye:x.landmarks.getRightEye()};
    }});
    result.textContent='Movimento identificado em '+((performance.now()-time)/1000).toFixed(1)+' s. Não equivale a presença autenticada.';
-  }catch(e){result.textContent=active?'Inconclusivo: '+e.message:'Teste cancelado.';status.textContent='Encerrou o teste.'}
+  }catch(e){
+   if(!active){result.textContent='Teste cancelado.';}
+   else if(e?.name==='NotFoundError'||e?.name==='DevicesNotFoundError'){result.textContent='Não encontrei uma câmera neste navegador. Abra este link no Chrome do celular e confira se o aparelho tem câmera disponível.';}
+   else if(e?.name==='NotAllowedError'||e?.name==='PermissionDeniedError'){result.textContent='O acesso à câmera foi bloqueado. No Chrome, permita a câmera para este site e tente novamente.';}
+   else if(e?.name==='NotReadableError'||e?.name==='TrackStartError'){result.textContent='A câmera está ocupada por outro aplicativo. Feche outros apps que usam a câmera e tente novamente.';}
+   else {result.textContent='Não consegui iniciar o teste: '+(e?.message||'erro inesperado')+'. Confira a permissão da câmera no Chrome.';}
+   status.textContent='Encerrou o teste.'
+  }
   finally{active=false;release();startButton.disabled=false;stopButton.disabled=true;}
  });
 }
