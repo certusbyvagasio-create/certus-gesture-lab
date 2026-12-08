@@ -14,10 +14,10 @@ function createGestureTrial({now=()=>performance.now(),choose=()=>1+(crypto.getR
   if(phase==='passed'||phase==='expired')return {state:phase,required,blinkCount};
   if(at-start>=timeoutMs){phase='expired';return {state:phase,required,blinkCount}}
   if(at-last<80)return {state:phase,required,blinkCount};
-  if(at-last>5000&&phase!=='calibrate'){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0}
+  if(at-last>8000&&phase!=='calibrate'){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0}
   last=at;
   const l=eyeRatio(leftEye),r=eyeRatio(rightEye);
-  if(faceCount!==1||!Number.isFinite(quality)||quality<.60||l===null||r===null||Math.abs(l-r)>.12){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0;return {state:phase,required,blinkCount}}
+  if(faceCount!==1||!Number.isFinite(quality)||quality<.30||l===null||r===null||Math.abs(l-r)>.20){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0;return {state:phase,required,blinkCount}}
   const ratio=(l+r)/2;
   if(phase==='calibrate'){
    if(ratio<.19||ratio>.6){baseline=[];return {state:phase,required,blinkCount}}
@@ -61,14 +61,14 @@ else {
    if(location.protocol!=='https:'&&!['127.0.0.1','localhost','[::1]'].includes(location.hostname))throw Error('Abra o laboratório pelo endereço HTTPS autorizado.');
    if(!navigator.mediaDevices?.getUserMedia||!window.faceapi)throw Error('Câmera ou biblioteca indisponível. Use o servidor local.');
    status.textContent='Carregando modelos locais…';
-   if(!models)models=Promise.all([faceapi.nets.ssdMobilenetv1.loadFromUri('./assets/model'),faceapi.nets.faceLandmark68Net.loadFromUri('./assets/model')]).catch(e=>{models=null;throw e});
+   if(!models)models=Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri('./assets/model'),faceapi.nets.faceLandmark68Net.loadFromUri('./assets/model')]).catch(e=>{models=null;throw e});
    await models;if(!active)throw Error('Cancelado.');
    status.textContent='Permita o acesso à câmera…';
    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});
    if(!active)throw Error('Cancelado.');video.srcObject=stream;await video.play();time=performance.now();
    await run({active:()=>active,progress:text=>{status.textContent=text},sample:async()=>{
     if(video.readyState<2||!video.videoWidth)return{faceCount:0};
-    const found=await faceapi.detectAllFaces(video,new faceapi.SsdMobilenetv1Options({minConfidence:.60,inputSize:320})).withFaceLandmarks();
+    const found=await faceapi.detectAllFaces(video,new faceapi.TinyFaceDetectorOptions({inputSize:160,scoreThreshold:.30})).withFaceLandmarks();
     if(found.length!==1)return{faceCount:found.length};const x=found[0];
     return{faceCount:1,quality:x.detection.score,leftEye:x.landmarks.getLeftEye(),rightEye:x.landmarks.getRightEye()};
    }});
