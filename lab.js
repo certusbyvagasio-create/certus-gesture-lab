@@ -14,19 +14,19 @@ function createGestureTrial({now=()=>performance.now(),choose=()=>1+(crypto.getR
   if(phase==='passed'||phase==='expired')return {state:phase,required,blinkCount};
   if(at-start>=timeoutMs){phase='expired';return {state:phase,required,blinkCount}}
   if(at-last<80)return {state:phase,required,blinkCount};
-  if(at-last>1000&&phase!=='calibrate'){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0}
+  if(at-last>5000&&phase!=='calibrate'){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0}
   last=at;
   const l=eyeRatio(leftEye),r=eyeRatio(rightEye);
-  if(faceCount!==1||!Number.isFinite(quality)||quality<.75||l===null||r===null||Math.abs(l-r)>.12){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0;return {state:phase,required,blinkCount}}
+  if(faceCount!==1||!Number.isFinite(quality)||quality<.60||l===null||r===null||Math.abs(l-r)>.12){phase='calibrate';baseline=[];blinkCount=0;closedFrames=0;openFrames=0;return {state:phase,required,blinkCount}}
   const ratio=(l+r)/2;
   if(phase==='calibrate'){
    if(ratio<.19||ratio>.6){baseline=[];return {state:phase,required,blinkCount}}
    baseline.push(ratio);
    if(baseline.length>=3){openRatio=baseline.reduce((a,b)=>a+b,0)/baseline.length;baseline=[];phase='blink'}
   }else if(phase==='blink'){
-   if(l<openRatio*.65&&r<openRatio*.65){closedFrames++;if(closedFrames>=2){phase='reopen';openFrames=0}}else closedFrames=0;
+   if(l<openRatio*.75&&r<openRatio*.75){closedFrames++;if(closedFrames>=1){phase='reopen';openFrames=0}}else closedFrames=0;
   }else if(phase==='reopen'){
-   if(l>openRatio*.83&&r>openRatio*.83){openFrames++;if(openFrames>=2){blinkCount++;closedFrames=0;openFrames=0;phase=blinkCount===required?'passed':'blink'}}else openFrames=0;
+   if(l>openRatio*.80&&r>openRatio*.80){openFrames++;if(openFrames>=1){blinkCount++;closedFrames=0;openFrames=0;phase=blinkCount===required?'passed':'blink'}}else openFrames=0;
   }
   return {state:phase,required,blinkCount};
  }
@@ -68,7 +68,7 @@ else {
    if(!active)throw Error('Cancelado.');video.srcObject=stream;await video.play();time=performance.now();
    await run({active:()=>active,progress:text=>{status.textContent=text},sample:async()=>{
     if(video.readyState<2||!video.videoWidth)return{faceCount:0};
-    const found=await faceapi.detectAllFaces(video,new faceapi.SsdMobilenetv1Options({minConfidence:.65})).withFaceLandmarks();
+    const found=await faceapi.detectAllFaces(video,new faceapi.SsdMobilenetv1Options({minConfidence:.60,inputSize:320})).withFaceLandmarks();
     if(found.length!==1)return{faceCount:found.length};const x=found[0];
     return{faceCount:1,quality:x.detection.score,leftEye:x.landmarks.getLeftEye(),rightEye:x.landmarks.getRightEye()};
    }});
