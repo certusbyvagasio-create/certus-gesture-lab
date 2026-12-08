@@ -6,7 +6,7 @@ function eyeRatio(eye){
  const width=dist(eye[0],eye[3]);if(width<1)return null;
  return (dist(eye[1],eye[5])+dist(eye[2],eye[4]))/(2*width);
 }
-function createGestureTrial({now=()=>performance.now(),choose=()=>1+(crypto.getRandomValues(new Uint8Array(1))[0]&1),timeoutMs=12000}={}){
+function createGestureTrial({now=()=>performance.now(),choose=()=>1+(crypto.getRandomValues(new Uint8Array(1))[0]&1),timeoutMs=30000}={}){
  const required=choose();if(![1,2].includes(required)||!Number.isFinite(timeoutMs)||timeoutMs<=0)throw Error('Invalid trial parameters');
  const start=now();let last=-Infinity,baseline=[],phase='calibrate',openRatio=0,blinkCount=0,closedFrames=0,openFrames=0;
  function observe({leftEye,rightEye,faceCount=1,quality=0}={}){
@@ -32,7 +32,7 @@ function createGestureTrial({now=()=>performance.now(),choose=()=>1+(crypto.getR
  }
  return {required,observe};
 }
-async function run({sample,progress=()=>{},active=()=>true,now=()=>performance.now(),pause=ms=>new Promise(r=>setTimeout(r,ms)),choose=()=>1+(crypto.getRandomValues(new Uint8Array(1))[0]&1),timeoutMs=12000}){
+async function run({sample,progress=()=>{},active=()=>true,now=()=>performance.now(),pause=ms=>new Promise(r=>setTimeout(r,ms)),choose=()=>1+(crypto.getRandomValues(new Uint8Array(1))[0]&1),timeoutMs=30000}){
  const start=now(),trial=createGestureTrial({now,choose,timeoutMs});
  while(active()&&now()-start<timeoutMs){
   const remaining=timeoutMs-(now()-start);let timer;
@@ -46,7 +46,7 @@ async function run({sample,progress=()=>{},active=()=>true,now=()=>performance.n
   }finally{clearTimeout(timer)}
   await pause(90);
  }
- throw Error('Teste de movimento inconclusivo ou cancelado.');
+ throw Error('Tempo esgotado sem confirmar a piscada. Mantenha o rosto centralizado, olhe para a câmera e pisque quando a página solicitar.');
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={createGestureTrial,run};}
 else {
