@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#191316">
+<title>CERTUS | Laboratório isolado de movimentos faciais</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./assets/dist/face-api.js"></script><script defer src="./lab.js"></script>
+</head><body><main>
+<header><strong>CERTUS <small>by VagasIO</small></strong><span>LABORATÓRIO ISOLADO</span></header>
+<h1>Teste de movimento facial</h1>
+<p>Teste experimental de piscadas. Não identifica pessoas, não registra ponto e não se conecta à API CERTUS.</p>
+<div class="camera"><video id="camera" autoplay muted playsinline></video><div class="guide"></div></div>
+<p id="status" role="status" aria-live="polite">Toque em iniciar e permita o acesso à câmera.</p>
+<div class="actions"><button id="start">Iniciar teste</button><button id="stop" disabled>Cancelar</button></div>
+<p id="result" role="status"></p>
+<aside><b>Privacidade e limites:</b> a câmera é ativada somente após seu toque. Os frames são processados nesta aba e não são enviados nem gravados pelo laboratório. Os modelos ficam neste site e são baixados para o navegador. Use somente seu próprio rosto, fotos ou vídeos próprios. Um resultado positivo é apenas experimental; não comprova presença real nem proteção contra fraude. Não use com colaboradores, contas ou registros reais.</aside>
+</main></body></html>
